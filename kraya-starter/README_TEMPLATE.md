@@ -1,48 +1,66 @@
 # Kraya — base de données de location de voitures
 
-> Brief 12 · Sprint 4 · *Prénom Nom* · *date de rendu*
+> Brief 8 · Sprint 4 · *Rihab Bouchkhachakh* · *17/12/2026*
 
 ## 1. Présentation
 
-*En 3 lignes : le besoin de Kraya et ce que contient ce dépôt.*
+Kraya est une base de données destinée à la gestion d'une agence de location de voitures.
+Elle permet de gérer les clients, les véhicules, les réservations, les paiements et les entretiens.
+Ce projet comprend la modélisation ERD, la création des tables SQL, l'insertion des données de test et l'exécution de requêtes métier.
+
 
 ## 2. Installation
 
-SGBD choisi : *MySQL x.x / PostgreSQL x.x*
+**SGBD choisi :** MySQL
+
+### Création de la base de données
+
+```sql
+CREATE DATABASE kari;
+USE kari;
+```
+
+### Exécution des scripts
 
 ```bash
-# commandes pour créer la base puis exécuter les scripts
-# ex. mysql -u root -p < schema.sql
-#     mysql -u root -p kraya < seed.sql
-#     mysql -u root -p kraya < queries.sql
+mysql -u root -p < schema.sql
+mysql -u root -p kari < seed.sql
 ```
 
 ## 3. Modélisation
 
 ### Entités et attributs
 
-| Entité | Attributs principaux | Clé primaire |
-|---|---|---|
-| | | |
+|   Entité     |                                Attributs principaux                                                    | Clé primaire |
+| clients      | telephone, nom, prenom                                                                                 |  telephone   |
+| vehicules    | id, marque, modele, immatriculation, prix_jour                                                         |      id      |
+| reservations | id, telephone_client, vehicule_id, date_debut, date_fin, prix_jour_centimes, caution_centimes, statut  |      id      |
+| paiements    | id, reservations_id, montant_centimes, date_paiement                                                   |      id      |
+| entretiens   | id, vehicule_id, date_realisee, date_prevue, detail                                                    |      id      |
 
 ### Relations et cardinalités
 
-| Relation | Cardinalité | Clé étrangère |
-|---|---|---|
-| client → réservation | 1:N | |
-| | | |
+|         Relation         | Cardinalité |        Clé étrangère           | 
+| clients → reservations   |     1:N     | reservations.telephone_client  |
+| vehicules → réservations |     1:N     | reservations.vehicule_id       |
+| reservations → paiements |     1:N     | paiements.reservation_id       |
+| vehicules → entretiens   |     1:N     | entretiens.vehicule_id         |
+
 
 ### ERD
 
-![ERD](docs/erd.png)
+![ERD](kraya-starter/Diagramme ERD/erd.png.webp)
 
-*Si une relation N:N apparaît entre client et véhicule, expliquez ici le rôle de la table pivot.*
+La table reservations joue le rôle de table pivot entre clients et vehicules. Elle permet de représenter la relation plusieurs-à-plusieurs entre ces deux entités. Chaque réservation est liée à un seul client et un seul véhicule.
 
 ## 4. Choix de modélisation (au moins 3, justifiés)
 
-1. **Choix :** … **Pourquoi :** …
-2. **Choix :** … **Pourquoi :** …
-3. **Choix :** … **Pourquoi :** …
+1. *Choix :* Utilisation de la table reservations comme table pivot. 
+*Pourquoi :* Elle permet de gérer les réservations entre les clients et les véhicules et de résoudre la relation N:N.
+2. *Choix :* Utilisation du numéro de téléphone comme clé primaire de clients.
+*Pourquoi :* Le numéro de téléphone permet d'identifier chaque client conformément à la règle RG-01.
+3. *Choix :* CHECK.
+*Pourquoi :* La date de fin doit être supérieure à la date de début afin d'éviter les réservations avec une durée invalide.
 
 ## 5. Contraintes d'intégrité
 
@@ -54,19 +72,23 @@ SGBD choisi : *MySQL x.x / PostgreSQL x.x*
 
 ## 6. Nettoyage des données brutes
 
-| Fichier | Anomalie repérée | Décision (corrigée / écartée) | Justification |
-|---|---|---|---|
-| | | | |
+|       Fichier         |              Anomalie repérée           | Décision (corrigée / écartée) |           Justification             |
+| clients_brut.csv      | C03 et C03b représentent le même client |          C03b écartée         | Éviter les doublons                 |
+| reservations_brut.csv | R023 est un doublon de R014             |          R023 écartée         | Éviter réservation enregistrée2fois |
+| reservations_brut.csv	| R024 présente conflit de disponibilité  |	         R024 écartée         | Respecter RG-12                     |
+| reservations_brut.csv	| R025 contient des dates invalides	      |          R025 écartée   	  | Respecter RG-07                     |
+| paiements_brut.csv	| P018 contient 400 DH aulieu descentimes |          corrigée       	  | Respecter le format imposé          |
+| entretiens_brut.csv	| E10 concerne une assurance	          |          E10 écartée          | Ce n'est pas un entretien           |
 
 ## 7. Jeu d'essai
 
 | Table | Nombre de lignes |
 |---|---|
-| client | |
-| vehicule | |
-| reservation | |
-| paiement | |
-| entretien | |
+| clients | |
+| vehicules | |
+| reservations | |
+| paiements | |
+| entretiens | |
 
 **Tests d'erreur provoqués :**
 - Insertion d'une immatriculation en double → *message d'erreur obtenu + capture*
@@ -74,22 +96,24 @@ SGBD choisi : *MySQL x.x / PostgreSQL x.x*
 
 ## 8. Requêtes métier
 
-| N° | Question métier | Notions SQL utilisées |
-|---|---|---|
-| 1 | Véhicules disponibles aujourd'hui | |
-| 2 | Réservations d'un client (modèle, immatriculation) | |
-| 3 | Chiffre d'affaires par mois | |
-| 4 | Clients sans réservation | LEFT JOIN |
-| 5 | Véhicules au-dessus du prix moyen | |
-| 6 | Réservations par statut | GROUP BY |
-| 7 | Clients avec plus de 2 réservations | HAVING |
-| 8 | Total encaissé par véhicule | |
-| 9 | Entretiens prévus dans 30 jours | |
-| 10 | Top 3 des véhicules les plus loués | LIMIT |
+| N° |                Question métier                     |        Notions SQL utilisées         |
+| 1  | Véhicules disponibles aujourd'hui                  |          WHERE, NOT EXISTS           |
+| 2  | Réservations d'un client (modèle, immatriculation) |                JOIN                  |
+| 3  | Chiffre d'affaires par mois                        |            SUM, GROUP BY             |
+| 4  | Clients sans réservation                           |         LEFT JOIN, IS NULL           |
+| 5  | Véhicules au-dessus du prix moyen                  |         AVG, sous-requête            |
+| 6  | Réservations par statut                            |         GROUP BY, COUNT              |
+| 7  | Clients avec plus de 2 réservations                |         GROUP BY, HAVING             |
+| 8  | Total encaissé par véhicule                        |         JOIN, SUM, GROUP BY          |
+| 9  | Entretiens prévus dans 30 jours                    |             WHERE, dates             |
+| 10 | Top 3 des véhicules les plus loués                 |    JOIN, GROUP BY, ORDER BY, LIMIT   |
 
 ## 9. Difficultés rencontrées
 
-*Problème → recherche effectuée → solution.*
+- Comprendre les relations et cardinalités.
+- Choisir les clés primaires et étrangères.
+- Éviter les doublons.
+- Comprendre les contraintes d'intégrité.
 
 ## 10. Captures
 
