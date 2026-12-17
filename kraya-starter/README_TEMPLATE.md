@@ -41,11 +41,11 @@ mysql -u root -p kari < queries.sql
 
 ### Relations et cardinalités
 
-|         Relation         | Cardinalité |        Clé étrangère           | 
-| clients → reservations   |     1:N     | reservations.telephone_client  |
-| vehicules → réservations |     1:N     | reservations.vehicule_id       |
-| reservations → paiements |     1:N     | paiements.reservation_id       |
-| vehicules → entretiens   |     1:N     | entretiens.vehicule_id         |
+|         Relation         | Cardinalité |        Clé étrangère          | 
+| clients → reservations   |     1:N     | reservations.telephone_client |
+| vehicules → réservations |     1:N     | reservations.immatriculation  |
+| reservations → paiements |     1:N     | paiements.ref_reservation     |
+| vehicules → entretiens   |     1:N     | entretiens.immatriculation    |
 
 
 ### ERD

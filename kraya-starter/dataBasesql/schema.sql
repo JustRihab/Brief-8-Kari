@@ -1,8 +1,8 @@
---création de database 
-CREATE DATABASE kari;
+CREATE DATABASE IF NOT EXISTS kari;
 USE kari;
-CREATE TABLE IF NOT EXISTS clients(
+CREATE TABLE IF NOT EXISTS clients (
     telephone VARCHAR(10) PRIMARY KEY NOT NULL,
+    ref_carnet VARCHAR(10) UNIQUE NOT NULL,
     nom VARCHAR(100) NOT NULL,
     prenom VARCHAR(100) NOT NULL,
     email VARCHAR(255),
@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS clients(
     source VARCHAR(100),
     remarque TEXT
 );
-CREATE TABLE IF NOT EXISTS vehicules(
+CREATE TABLE IF NOT EXISTS vehicules (
     id INT PRIMARY KEY AUTO_INCREMENT,
     immatriculation VARCHAR(10) UNIQUE NOT NULL,
     marque VARCHAR(100) NOT NULL,
@@ -26,9 +26,9 @@ CREATE TABLE IF NOT EXISTS vehicules(
 );
 CREATE TABLE IF NOT EXISTS reservations (
     id INT PRIMARY KEY AUTO_INCREMENT,
-    ref_carnet VARCHAR(10) UNIQUE,
+    ref VARCHAR(10) UNIQUE NOT NULL,
     telephone_client VARCHAR(10) NOT NULL,
-    vehicule_id INT NOT NULL,
+    immatriculation VARCHAR(10) NOT NULL,
     date_debut DATE NOT NULL,
     date_fin DATE NOT NULL,
     prix_jour_centimes INT NOT NULL CHECK (
@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS reservations (
         caution_centimes BETWEEN 0 AND 500000
     ),
     statut VARCHAR(20) NOT NULL DEFAULT 'en_attente',
+    note TEXT,
     CHECK (date_fin > date_debut),
     CHECK (
         statut IN (
@@ -50,12 +51,12 @@ CREATE TABLE IF NOT EXISTS reservations (
     ),
     UNIQUE (telephone_client, date_debut),
     FOREIGN KEY (telephone_client) REFERENCES clients(telephone),
-    FOREIGN KEY (vehicule_id) REFERENCES vehicules(id) ON DELETE RESTRICT
+    FOREIGN KEY (immatriculation) REFERENCES vehicules(immatriculation) ON DELETE RESTRICT
 );
 CREATE TABLE IF NOT EXISTS paiements (
     id INT PRIMARY KEY AUTO_INCREMENT,
     ref VARCHAR(10) UNIQUE NOT NULL,
-    reservation_id INT NOT NULL,
+    ref_reservation VARCHAR(10) NOT NULL,
     date_paiement DATE NOT NULL,
     montant_centimes INT NOT NULL CHECK (montant_centimes > 0),
     mode_paiement VARCHAR(20) NOT NULL,
@@ -66,15 +67,16 @@ CREATE TABLE IF NOT EXISTS paiements (
             'virement'
         )
     ),
-    FOREIGN KEY (reservation_id) REFERENCES reservations(id) ON DELETE CASCADE
+    FOREIGN KEY (ref_reservation) REFERENCES reservations(ref) ON DELETE CASCADE
 );
 CREATE TABLE IF NOT EXISTS entretiens (
     id INT PRIMARY KEY AUTO_INCREMENT,
     ref VARCHAR(10) UNIQUE NOT NULL,
-    vehicule_id INT NOT NULL,
+    immatriculation VARCHAR(10) NOT NULL,
     date_prevue DATE NOT NULL,
     date_realisee DATE,
-    detail TEXT NOT NULL,
+    type VARCHAR(100) NOT NULL,
+    detail TEXT,
     cout_centimes INT NOT NULL CHECK (cout_centimes >= 0),
-    FOREIGN KEY (vehicule_id) REFERENCES vehicules(id) ON DELETE RESTRICT
+    FOREIGN KEY (immatriculation) REFERENCES vehicules(immatriculation) ON DELETE RESTRICT
 );
