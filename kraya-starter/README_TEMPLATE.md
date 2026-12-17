@@ -25,6 +25,7 @@ USE kari;
 ```bash
 mysql -u root -p < schema.sql
 mysql -u root -p kari < seed.sql
+mysql -u root -p kari < queries.sql
 ```
 
 ## 3. Modélisation
@@ -79,6 +80,8 @@ La table reservations joue le rôle de table pivot entre clients et vehicules. E
 | reservations_brut.csv	| R025 contient des dates invalides	      |          R025 écartée   	  | Respecter RG-07                     |
 | paiements_brut.csv	| P018 contient 400 DH aulieu descentimes |          corrigée       	  | Respecter le format imposé          |
 | entretiens_brut.csv	| E10 concerne une assurance	          |          E10 écartée          | Ce n'est pas un entretien           |
+
+les fichiers apre nettoyage des données sont ici : (kraya-starter/nettoyerCsv)
 
 ## 7. Jeu d'essai
 
