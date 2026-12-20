@@ -33,15 +33,17 @@ mysql -u root -p kari < queries.sql
 ### Entités et attributs
 
 |   Entité     |                                Attributs principaux                                                    | Clé primaire |
+|--------------|--------------------------------------------------------------------------------------------------------|--------------|
 | clients      | telephone, nom, prenom                                                                                 |  telephone   |
-| vehicules    | id, marque, modele, immatriculation, prix_jour                                                         |      id      |
-| reservations | id, telephone_client, vehicule_id, date_debut, date_fin, prix_jour_centimes, caution_centimes, statut  |      id      |
-| paiements    | id, reservations_id, montant_centimes, date_paiement                                                   |      id      |
-| entretiens   | id, vehicule_id, date_realisee, date_prevue, detail                                                    |      id      |
+| vehicules    | id, marque, modele, immatriculation, prix_jour_centimes                                                |      id      |
+| reservations | id,telephone_client,immatriculation,date_debut,date_fin, prix_jour_centimes, caution_centimes, statut  |      id      |
+| paiements    | id, ref_reservation, montant_centimes, date_paiement                                                   |      id      |
+| entretiens   | id, immatriculation, date_realisee, date_prevue, detail                                                |      id      |
 
 ### Relations et cardinalités
 
 |         Relation         | Cardinalité |        Clé étrangère          | 
+|--------------------------|-------------|-------------------------------|
 | clients → reservations   |     1:N     | reservations.telephone_client |
 | vehicules → réservations |     1:N     | reservations.immatriculation  |
 | reservations → paiements |     1:N     | paiements.ref_reservation     |
@@ -74,6 +76,7 @@ La table reservations joue le rôle de table pivot entre clients et vehicules. E
 ## 6. Nettoyage des données brutes
 
 |       Fichier         |              Anomalie repérée           | Décision (corrigée / écartée) |           Justification             |
+|-----------------------|-----------------------------------------|-------------------------------|-------------------------------------|
 | clients_brut.csv      | C03 et C03b représentent le même client |          C03b écartée         | Éviter les doublons                 |
 | reservations_brut.csv | R023 est un doublon de R014             |          R023 écartée         | Éviter réservation enregistrée2fois |
 | reservations_brut.csv	| R024 présente conflit de disponibilité  |	         R024 écartée         | Respecter RG-12                     |
@@ -81,17 +84,25 @@ La table reservations joue le rôle de table pivot entre clients et vehicules. E
 | paiements_brut.csv	| P018 contient 400 DH aulieu descentimes |          corrigée       	  | Respecter le format imposé          |
 | entretiens_brut.csv	| E10 concerne une assurance	          |          E10 écartée          | Ce n'est pas un entretien           |
 
-les fichiers apre nettoyage des données sont ici : (kraya-starter/nettoyerCsv)
+Les fichiers nettoyés sont disponibles dans le dossier : (kraya-starter/nettoyerCsv).
 
 ## 7. Jeu d'essai
 
-| Table | Nombre de lignes |
-|---|---|
-| clients | |
-| vehicules | |
-| reservations | |
-| paiements | |
-| entretiens | |
+|    Table     | Nombre de lignes |
+|--------------|------------------|
+| clients      |        10        | 
+| vehicules    |        6         |
+| reservations |        22        |
+| paiements    |        18        |
+| entretiens   |        9         |
+
+Les données de test sont insérées à l'aide du fichier `seed.sql`.
+
+Ce script contient les instructions `INSERT INTO` pour remplir les cinq tables : `clients`, `vehicules`, `reservations`, `paiements` et `entretiens`.
+
+Les insertions sont effectuées dans l'ordre des dépendances entre les clés étrangères afin de respecter l'intégrité référentielle.
+
+Le fichier `seed.sql` contient uniquement les données de test. La création des tables est assurée par `schema.sql`.
 
 **Tests d'erreur provoqués :**
 - Insertion d'une immatriculation en double → *message d'erreur obtenu + capture*
@@ -100,6 +111,7 @@ les fichiers apre nettoyage des données sont ici : (kraya-starter/nettoyerCsv)
 ## 8. Requêtes métier
 
 | N° |                Question métier                     |        Notions SQL utilisées         |
+|----|----------------------------------------------------|--------------------------------------|
 | 1  | Véhicules disponibles aujourd'hui                  |          WHERE, NOT EXISTS           |
 | 2  | Réservations d'un client (modèle, immatriculation) |                JOIN                  |
 | 3  | Chiffre d'affaires par mois                        |            SUM, GROUP BY             |
@@ -121,3 +133,4 @@ les fichiers apre nettoyage des données sont ici : (kraya-starter/nettoyerCsv)
 ## 10. Captures
 
 *Résultats de requêtes, messages d'erreur, ERD.*
+(kraya-starter/Diagramme ERD and queries screenshot)
