@@ -67,11 +67,26 @@ La table reservations joue le rôle de table pivot entre clients et vehicules. E
 
 ## 5. Contraintes d'intégrité
 
-| Table | Contrainte | Type (PK, FK, NOT NULL, UNIQUE, DEFAULT, CHECK) | Règle de gestion |
-|---|---|---|---|
-| | | | RG-… |
+| Table      | Contrainte              | Type                  |           Règle de gestion         |
+|------------|-------------------------|-----------------------|------------------------------------|
+|clients	 |  telephone              | PK, NOT NULL	       | RG-01                              |
+|clients     |	ref_carnet             | UNIQUE, NOT NULL	   | Unicité de la référence            |
+|vehicules   |	immatriculation        | UNIQUE, NOT NULL 	   | Immatriculation unique             |
+|vehicules   |	prix_jour_centimes     | CHECK	               | Prix entre 20000 et 80000          | 
+|reservations|	telephone_client       | FK	                   | Client existant                    | 
+|reservations|	immatriculation        | FK,ON DELETE RESTRICT | Véhicule existant                  |
+|reservations|	date_fin > date_debut  | CHECK	               | RG-07                              |
+|reservations|	statut                 | CHECK, DEFAULT	       | Statuts autorisés                  |
+|reservations|	téléphone + date_debut | UNIQUE	               | Une réservation par client et date |
+|paiements   |	ref_reservation        | FK, ON DELETE CASCADE | Paiement lié à une réservation     |
+|paiements   |	montant_centimes       | CHECK	               | Montant positif                    |
+|entretiens  |	immatriculation        | FK,ON DELETE RESTRICT | Véhicule existant                  |
+|entretiens  |  cout_centimes          | CHECK	               | Coût positif ou nul                |
 
 **Suppression d'un véhicule référencé :** *refusée ou en cascade ? Quelle règle, pourquoi ?*
+
+La suppression est refusée grâce à ON DELETE RESTRICT.
+Ce choix permet de conserver l'historique des réservations et des entretiens associés au véhicule.
 
 ## 6. Nettoyage des données brutes
 
@@ -105,10 +120,11 @@ Les insertions sont effectuées dans l'ordre des dépendances entre les clés é
 Le fichier `seed.sql` contient uniquement les données de test. La création des tables est assurée par `schema.sql`.
 
 **Tests d'erreur provoqués :**
-- Insertion d'une immatriculation en double → *message d'erreur obtenu + capture*
+- Insertion d'une immatriculation en double → *message d'erreur obtenu + capture* 
 - Suppression d'une ligne référencée → *comportement obtenu + capture*
+(kraya-starter/Diagramme ERD and queries screenshot)
 
-## 8. Requêtes métier
+## 8. Requêtes métier 
 
 | N° |                Question métier                     |        Notions SQL utilisées         |
 |----|----------------------------------------------------|--------------------------------------|
@@ -120,7 +136,7 @@ Le fichier `seed.sql` contient uniquement les données de test. La création des
 | 6  | Réservations par statut                            |         GROUP BY, COUNT              |
 | 7  | Clients avec plus de 2 réservations                |         GROUP BY, HAVING             |
 | 8  | Total encaissé par véhicule                        |         JOIN, SUM, GROUP BY          |
-| 9  | Entretiens prévus dans 30 jours                    |             WHERE, dates             |
+| 9  | Entretiens prévus dans 30 jours                    |       WHERE, DATE_ADD, CURDATE       |
 | 10 | Top 3 des véhicules les plus loués                 |    JOIN, GROUP BY, ORDER BY, LIMIT   |
 
 ## 9. Difficultés rencontrées
@@ -128,7 +144,7 @@ Le fichier `seed.sql` contient uniquement les données de test. La création des
 - Comprendre les relations et cardinalités.
 - Choisir les clés primaires et étrangères.
 - Éviter les doublons.
-- Comprendre les contraintes d'intégrité.
+- Comprendre les requetes et les resoudres.
 
 ## 10. Captures
 
