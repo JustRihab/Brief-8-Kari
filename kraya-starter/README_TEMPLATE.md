@@ -144,7 +144,7 @@ Le fichier `seed.sql` contient uniquement les données de test. La création des
 - Comprendre les relations et cardinalités.
 - Choisir les clés primaires et étrangères.
 - Éviter les doublons.
-- Comprendre les requetes et les resoudres.
+- Comprendre les requetes pour les resoudre.
 
 ## 10. Captures
 
